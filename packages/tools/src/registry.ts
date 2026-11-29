@@ -164,11 +164,19 @@ export class ToolRegistry extends (EventEmitter as new () => ToolEventEmitter) {
 
       try {
         const resultPromise = registered.handler(toolCall.arguments);
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
         const timeoutPromise = new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error('Tool execution timeout')), this.options.timeout);
+          timeoutId = setTimeout(() => reject(new Error('Tool execution timeout')), this.options.timeout);
         });
 
-        const result = await Promise.race([resultPromise, timeoutPromise]);
+        let result: ToolResult;
+        try {
+          result = await Promise.race([resultPromise, timeoutPromise]);
+        } finally {
+          if (timeoutId !== undefined) {
+            clearTimeout(timeoutId);
+          }
+        }
 
         // Update metrics
         const executionTime = Date.now() - startTime;

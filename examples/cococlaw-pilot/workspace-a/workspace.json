@@ -1,0 +1,21 @@
+{
+  "id": "workspace-a",
+  "version": 1,
+  "contextFiles": [
+    {
+      "path": "context/project.md",
+      "sha256": "fd79848e61b42ec2a0e7eef3e4e47a6e98f78e2c1cd91682ad8ddea926b165d3"
+    },
+    {
+      "path": "context/requirements.md",
+      "sha256": "a4196b56adf5f750ccdd495b536016610080519e16fe1f53a7b48bafef2e09fd"
+    }
+  ],
+  "skills": [
+    {
+      "name": "project-review",
+      "path": "skills/project-review/SKILL.md",
+      "sha256": "70b9bc2dfee968041c46571b708331f9ad2c61eafcf95055c89c4c2b197c1f36"
+    }
+  ]
+}

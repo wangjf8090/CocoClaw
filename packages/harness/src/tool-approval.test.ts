@@ -429,6 +429,39 @@ describe('ToolApprovalManager — 工具审批管理器', () => {
       const config = defaultManager.getConfig();
       expect(config.timeoutMs).toBe(30000);
     });
+
+    it('restores a pending session with its original ID and expiry', () => {
+      vi.setSystemTime(1000);
+      const original = createManagerWithTimeout(1000);
+      const checked = original.checkTool('delete_file', { path: '/test' });
+      const snapshot = original.suspendPendingSession(checked.session!.sessionId)!;
+
+      vi.setSystemTime(1500);
+      const restored = createManagerWithTimeout(1000);
+      const session = restored.restorePendingSession(snapshot);
+
+      expect(session.sessionId).toBe(checked.session!.sessionId);
+      expect(session.expiresAt).toBe(2000);
+      expect(restored.getPendingCount()).toBe(1);
+      vi.advanceTimersByTime(501);
+      expect(restored.getPendingCount()).toBe(0);
+      expect(restored.getHistory()[0].status).toBe('timeout');
+    });
+
+    it('does not reset an already expired restored session', () => {
+      vi.setSystemTime(1000);
+      const original = createManagerWithTimeout(1000);
+      const checked = original.checkTool('delete_file', { path: '/test' });
+      const snapshot = original.suspendPendingSession(checked.session!.sessionId)!;
+
+      vi.setSystemTime(2000);
+      const restored = createManagerWithTimeout(1000);
+      const session = restored.restorePendingSession(snapshot);
+
+      expect(session.status).toBe('timeout');
+      expect(restored.getPendingCount()).toBe(0);
+      expect(restored.approve(snapshot.sessionId, 'admin')).toBe(false);
+    });
   });
 
   // ===========================================================================

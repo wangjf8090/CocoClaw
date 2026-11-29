@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../..",
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": [
+    "src/runtime/file-run-store.ts",
+    "src/runtime/pilot-entry.ts",
+    "src/runtime/pilot-events.ts",
+    "src/runtime/pilot-oracle.ts",
+    "src/runtime/pilot-read-file.ts",
+    "src/runtime/run-controller.ts",
+    "src/pilot/**/*.ts",
+    "src/tool-approval.ts",
+    "../tools/src/registry.ts",
+    "../tools/src/read-file.ts",
+    "../tools/src/types.ts"
+  ]
+}

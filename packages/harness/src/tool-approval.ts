@@ -17,8 +17,6 @@
  *   若返回 needsApproval=true，则挂起执行并等待人类确认后再继续。
  */
 
-import { RiskLevel } from './types.js';
-
 // ============================================================================
 // 类型定义
 // ============================================================================
@@ -27,7 +25,7 @@ import { RiskLevel } from './types.js';
  * Tool Risk Level — 工具风险等级
  * 在 TrustworthyExecutor 的 RiskLevel 基础上扩展 critical 级别
  */
-export type ToolRiskLevel = RiskLevel | 'critical';
+export type ToolRiskLevel = 'low' | 'medium' | 'high' | 'critical';
 
 /**
  * Approval Status — 审批状态
@@ -90,10 +88,22 @@ export interface ApprovalSession {
   rejectReason?: string;
   /** 创建时间 */
   createdAt: number;
+  expiresAt?: number;
   /** 完成时间 */
   completedAt?: number;
   /** 超时定时器 ID（内部使用） */
   _timeoutId?: ReturnType<typeof setTimeout>;
+}
+
+export interface PersistedApprovalSession {
+  sessionId: string;
+  toolName: string;
+  toolInput?: unknown;
+  riskLevel: ToolRiskLevel;
+  ruleId: string;
+  status: 'pending';
+  createdAt: number;
+  expiresAt?: number;
 }
 
 /**
@@ -493,6 +503,77 @@ export class ToolApprovalManager {
     return this.getPendingSessions().length;
   }
 
+  exportPendingSession(sessionId: string): PersistedApprovalSession | undefined {
+    const session = this.activeSessions.get(sessionId);
+    if (!session || session.status !== 'pending') {
+      return undefined;
+    }
+    return {
+      sessionId: session.sessionId,
+      toolName: session.toolName,
+      toolInput: session.toolInput,
+      riskLevel: session.riskLevel,
+      ruleId: session.ruleId,
+      status: 'pending',
+      createdAt: session.createdAt,
+      expiresAt: session.expiresAt,
+    };
+  }
+
+  restorePendingSession(snapshot: PersistedApprovalSession): ApprovalSession {
+    if (this.activeSessions.has(snapshot.sessionId)) {
+      throw new Error(`Approval session already active: ${snapshot.sessionId}`);
+    }
+    if (
+      snapshot.status !== 'pending'
+      || !snapshot.sessionId
+      || !snapshot.toolName
+      || !Number.isFinite(snapshot.createdAt)
+      || (snapshot.expiresAt !== undefined && !Number.isFinite(snapshot.expiresAt))
+    ) {
+      throw new Error('Invalid persisted approval session');
+    }
+
+    const session: ApprovalSession = {
+      sessionId: snapshot.sessionId,
+      toolName: snapshot.toolName,
+      toolInput: snapshot.toolInput,
+      riskLevel: snapshot.riskLevel,
+      ruleId: snapshot.ruleId,
+      status: 'pending',
+      createdAt: snapshot.createdAt,
+      expiresAt: snapshot.expiresAt,
+    };
+    const remainingMs = snapshot.expiresAt === undefined
+      ? undefined
+      : snapshot.expiresAt - Date.now();
+    if (remainingMs !== undefined && remainingMs <= 0) {
+      session.status = 'timeout';
+      session.completedAt = Date.now();
+      session.rejectReason = `Auto-rejected: expired at ${snapshot.expiresAt}`;
+      this.archiveSession(session);
+      return session;
+    }
+    if (remainingMs !== undefined) {
+      session._timeoutId = setTimeout(() => {
+        this.handleTimeout(snapshot.sessionId);
+      }, remainingMs);
+    }
+    this.activeSessions.set(snapshot.sessionId, session);
+    return session;
+  }
+
+  suspendPendingSession(sessionId: string): PersistedApprovalSession | undefined {
+    const snapshot = this.exportPendingSession(sessionId);
+    if (!snapshot) {
+      return undefined;
+    }
+    const session = this.activeSessions.get(sessionId)!;
+    this.clearTimeout(session);
+    this.activeSessions.delete(sessionId);
+    return snapshot;
+  }
+
   // ===========================================================================
   // 公共 API — 历史记录
   // ===========================================================================
@@ -772,6 +853,7 @@ export class ToolApprovalManager {
     ruleId: string
   ): ApprovalSession {
     const sessionId = this.generateSessionId();
+    const createdAt = Date.now();
     const session: ApprovalSession = {
       sessionId,
       toolName,
@@ -779,7 +861,8 @@ export class ToolApprovalManager {
       riskLevel,
       ruleId,
       status: 'pending',
-      createdAt: Date.now(),
+      createdAt,
+      expiresAt: this.config.timeoutMs > 0 ? createdAt + this.config.timeoutMs : undefined,
     };
 
     // 启动超时定时器

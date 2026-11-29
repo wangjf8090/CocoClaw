@@ -1,0 +1,24 @@
+{
+  "workspaceId": "workspace-b",
+  "requiredSections": [
+    "Summary",
+    "Findings",
+    "Sources"
+  ],
+  "obligations": [
+    {
+      "id": "B-BACKUP",
+      "description": "The checklist addresses data backup preparation.",
+      "evidenceTerms": [
+        "data backup"
+      ]
+    },
+    {
+      "id": "B-CHANGE-TICKET",
+      "description": "The checklist addresses change ticket evidence.",
+      "evidenceTerms": [
+        "change ticket"
+      ]
+    }
+  ]
+}

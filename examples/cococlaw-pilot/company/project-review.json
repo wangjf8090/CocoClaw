@@ -1,0 +1,14 @@
+{
+  "id": "project-review",
+  "version": 1,
+  "instructions": "Produce a concise project review grounded only in the supplied Workspace sources.",
+  "task": "Read the project sources and produce a sourced delivery checklist.",
+  "skillRefs": [
+    "project-review"
+  ],
+  "requiredSections": [
+    "Summary",
+    "Findings",
+    "Sources"
+  ]
+}

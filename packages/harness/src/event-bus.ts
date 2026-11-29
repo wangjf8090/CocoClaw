@@ -112,7 +112,7 @@ export class EventBus extends EventEmitter {
     }
 
     // 触发通用事件
-    this.emit('claw_event', event);
+    super.emit('claw_event', event);
   }
 
   /**

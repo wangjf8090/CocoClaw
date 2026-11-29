@@ -64,6 +64,9 @@ SelfClaw 是一个面向 AI Agent 的**技能质量保障与自我进化框架**
 ## 文档索引
 
 ### 架构设计
+- [COCOCLAW_UPDATE_DESIGN_V2_2026-11-27.md](architecture/COCOCLAW_UPDATE_DESIGN_V2_2026-11-27.md) — CocoClaw v2（11-28 contract v5）：Company + Workspace 薄组合、冻结 DeepSeek 契约、日志恢复与独立验收
+- [COCOCLAW_P0_DEVELOPMENT_PLAN_2026-11-28.md](architecture/COCOCLAW_P0_DEVELOPMENT_PLAN_2026-11-28.md) — CocoClaw P0 开发与实施记录：A/B 精确门禁、接线、行为矩阵、请求快照及外部调用 Gate
+- [COCOCLAW_P0_DOCUMENTATION_CHECKLIST.md](architecture/COCOCLAW_P0_DOCUMENTATION_CHECKLIST.md) — P0 关联文档同步清单与真实验收待办
 - [HARNESS_DESIGN.md](architecture/HARNESS_DESIGN.md) — Evolution Harness 设计文档（含 Coze 3.0 对接说明）
 - [MEMORY_DESIGN.md](architecture/MEMORY_DESIGN.md) — 记忆系统设计文档
 - [SECURITY_DESIGN.md](architecture/SECURITY_DESIGN.md) — 安全架构设计文档

@@ -38,11 +38,13 @@ export class CaseRunner {
   private cases: Map<string, CaseDefinition> = new Map();
   private toolAdapter: ToolAdapter;
   private isRunning: boolean = false;
+  private runExecutor?: RunExecutor;
 
-  constructor(eventBus: EventBus) {
+  constructor(eventBus: EventBus, runExecutor?: RunExecutor) {
     this.eventBus = eventBus;
     this.evaluator = new Evaluator(eventBus);
     this.toolAdapter = ToolAdapterFactory.create('mock');
+    this.runExecutor = runExecutor;
   }
 
   /**
@@ -325,20 +327,34 @@ export class CaseRunner {
 
     // 模拟执行（这里应该调用 Runtime）
     // 实际实现中，这里会调用 SelfClaw Runtime
-    const simulatedResult = await this.simulateRun(spec, options);
+    const simulatedResult = this.runExecutor
+      ? await this.runExecutor(spec)
+      : await this.simulateRun(spec, options);
 
-    // 发射 run_finished 事件
-    await this.eventBus.emit({
-      event_id: uuidv4(),
-      run_id: runId,
-      session_id: spec.context?.sessionId || 'test_session',
-      type: 'run_finished',
-      ts: new Date().toISOString(),
-      payload: {
-        finalAnswer: simulatedResult.finalAnswer,
-        metrics: simulatedResult.metrics,
-      },
-    });
+    await this.eventBus.emit(simulatedResult.status === 'success'
+      ? {
+          event_id: uuidv4(),
+          run_id: runId,
+          session_id: spec.context?.sessionId || 'test_session',
+          type: 'run_finished',
+          ts: new Date().toISOString(),
+          payload: {
+            finalAnswer: simulatedResult.finalAnswer,
+            metrics: simulatedResult.metrics,
+          },
+        }
+      : {
+          event_id: uuidv4(),
+          run_id: runId,
+          session_id: spec.context?.sessionId || 'test_session',
+          type: 'run_failed',
+          ts: new Date().toISOString(),
+          payload: {
+            status: simulatedResult.status,
+            error: simulatedResult.error,
+            metrics: simulatedResult.metrics,
+          },
+        });
 
     return simulatedResult;
   }
@@ -461,6 +477,15 @@ export class CaseRunner {
 export interface RunOptions {
   timeoutMs?: number;
   verbose?: boolean;
+}
+
+export type RunExecutor = (spec: RunSpec) => Promise<RunResult>;
+
+export function createPilotCaseRunner(eventBus: EventBus, runExecutor: RunExecutor): CaseRunner {
+  if (typeof runExecutor !== 'function') {
+    throw new Error('Pilot CaseRunner requires an explicit RunExecutor');
+  }
+  return new CaseRunner(eventBus, runExecutor);
 }
 
 /**

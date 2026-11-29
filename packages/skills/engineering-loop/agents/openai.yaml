@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Loop"
+  short_description: "Design proportional, evidence-gated development loops"
+  default_prompt: "Use $engineering-loop to design a proportional, evidence-gated development harness or operating loop for this workflow."

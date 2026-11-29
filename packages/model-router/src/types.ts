@@ -27,7 +27,11 @@ export interface ModelAdapter {
   maxTokens: number;
   supportsStreaming: boolean;
   healthCheck(): Promise<HealthStatus>;
-  invoke(request: ModelRequest): Promise<ModelResponse>;
+  invoke(request: ModelRequest, options?: ModelInvokeOptions): Promise<ModelResponse>;
+}
+
+export interface ModelInvokeOptions {
+  signal?: AbortSignal;
 }
 
 export interface ModelRequest {

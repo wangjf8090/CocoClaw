@@ -8,6 +8,12 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
+    "test:p0:collect:preflight": "node scripts/run-p0-tests.mjs preflight --collect-only",
+    "test:p0:a": "node scripts/run-p0-tests.mjs a",
+    "test:p0:b": "node scripts/run-p0-tests.mjs b",
+    "test:p0": "pnpm run test:p0:a && pnpm run test:p0:b",
+    "typecheck:p0": "tsc -p tsconfig.p0.json --noEmit",
+    "pilot:p0": "tsx src/pilot/cli.ts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -22,6 +28,8 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/uuid": "^9.0.7",
+    "tsx": "4.22.3",
+    "vitest": "3.0.0",
     "typescript": "^5.3.0"
   },
   "keywords": [

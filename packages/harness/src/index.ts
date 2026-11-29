@@ -43,10 +43,104 @@ export type {
   ApprovalSession,
   ApprovalRecord,
   ApprovalCheckResult,
+  PersistedApprovalSession,
 } from './tool-approval.js';
 
 // Event Bus (新增)
 export { EventBus, getEventBus, resetEventBus } from './event-bus.js';
+
+export { FileRunStore, FileRunStoreError } from './runtime/file-run-store.js';
+export type {
+  FileRunStoreOptions,
+} from './runtime/file-run-store.js';
+export type {
+  PersistedPilotControlEvent,
+  PilotControlEvent,
+  PilotControlEventType,
+  PilotRunState,
+  PilotRunStatus,
+  PendingApprovalSummary,
+} from './runtime/pilot-events.js';
+export {
+  PilotRunController,
+  PilotRunControllerError,
+  hashValue,
+} from './runtime/run-controller.js';
+export type {
+  ApprovalDecision,
+  PilotRequest,
+  PilotRunSpec,
+  PilotRunControllerOptions,
+} from './runtime/run-controller.js';
+export {
+  createPilotReadFileHandler,
+  pilotReadFileDefinition,
+  PILOT_MAX_FILE_BYTES,
+} from './runtime/pilot-read-file.js';
+export { verifyPilotRead } from './runtime/pilot-oracle.js';
+export type {
+  PilotOracleAssertion,
+  PilotOracleCard,
+  PilotOracleInput,
+  PilotOracleVerdict,
+} from './runtime/pilot-oracle.js';
+export {
+  createP0AFixtureRequest,
+  createPilotEntry,
+  P0_A_FIXTURE_CONTENT,
+  P0_APPROVAL_TIMEOUT_MS,
+  P0_TOOL_TIMEOUT_MS,
+} from './runtime/pilot-entry.js';
+export {
+  resolvePilotConfig,
+  PilotConfigError,
+} from './pilot/config.js';
+export type {
+  CompanyConfig,
+  WorkspaceConfig,
+  FrozenPilotSource,
+  FrozenPilotSkill,
+  ResolvedPilotConfig,
+  ResolvePilotConfigOptions,
+} from './pilot/config.js';
+export {
+  ModelCallController,
+  ModelCallControllerError,
+  PILOT_MAX_INPUT_BYTES,
+  PILOT_MAX_OUTPUT_TOKENS,
+  PILOT_MODEL_TIMEOUT_MS,
+  MAX_TIMER_DELAY_MS,
+  modelInputBytes,
+  validateModelTimeoutMs,
+} from './pilot/model-call-controller.js';
+export type {
+  ModelCallControllerOptions,
+  ModelCallIdentity,
+  ModelCallOutcome,
+  ModelClock,
+  ModelRunStore,
+} from './pilot/model-call-controller.js';
+export { PilotProductRunner, PilotProductRunnerError } from './pilot/pilot-runner.js';
+export type { PilotProductRunnerOptions } from './pilot/pilot-runner.js';
+export { ProjectReviewExecutor } from './pilot/project-review-executor.js';
+export type {
+  ProjectContextInput,
+  FrozenProjectReviewRequest,
+} from './pilot/project-review-executor.js';
+export {
+  evaluateProductResult,
+  parseProductContent,
+  parseHumanReview,
+  hashJson,
+} from './pilot/product-oracle.js';
+export type {
+  ProductContent,
+  HumanReviewRecord,
+  ProductRunResult,
+  OracleAssertion,
+  ProductEvaluation,
+  EvaluateProductOptions,
+} from './pilot/product-oracle.js';
 
 // Test Harness (新增)
 export {

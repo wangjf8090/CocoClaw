@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "semantic-correctness",
+      "question": "Are the findings and checklist faithful to the cited source text?"
+    },
+    {
+      "id": "obligation-coverage",
+      "question": "Does the result materially satisfy every independent obligation?"
+    },
+    {
+      "id": "delivery-quality",
+      "question": "Is the result clear enough to deliver without hidden assumptions?"
+    }
+  ]
+}

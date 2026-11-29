@@ -1,0 +1,43 @@
+{
+  "runId": "fixture-valid",
+  "companyId": "project-review",
+  "workspaceId": "workspace-a",
+  "configHash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "modelRequestHash": "2222222222222222222222222222222222222222222222222222222222222222",
+  "modelResponseHash": "3333333333333333333333333333333333333333333333333333333333333333",
+  "model": "fixture-model",
+  "content": {
+    "workspaceId": "workspace-a",
+    "sections": {
+      "Summary": "Workspace A delivery review.",
+      "Findings": "Prepare a rollback checklist and retain the approval receipt.",
+      "Sources": "See the two cited Workspace files."
+    },
+    "obligations": [
+      {
+        "id": "rollback",
+        "addressed": true,
+        "evidence": "A rollback checklist is required."
+      },
+      {
+        "id": "approval",
+        "addressed": true,
+        "evidence": "An approval receipt is required."
+      }
+    ],
+    "citations": [
+      {
+        "path": "context/project.md",
+        "line": 3,
+        "quote": "Deployment requires a rollback checklist.",
+        "sha256": "fd79848e61b42ec2a0e7eef3e4e47a6e98f78e2c1cd91682ad8ddea926b165d3"
+      },
+      {
+        "path": "context/requirements.md",
+        "line": 2,
+        "quote": "A release must record an approval receipt.",
+        "sha256": "a4196b56adf5f750ccdd495b536016610080519e16fe1f53a7b48bafef2e09fd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "workspaceId": "workspace-a",
+  "requiredSections": [
+    "Summary",
+    "Findings",
+    "Sources"
+  ],
+  "obligations": [
+    {
+      "id": "A-ROLLBACK",
+      "description": "The checklist addresses rollback preparation.",
+      "evidenceTerms": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "A-APPROVAL",
+      "description": "The checklist addresses approval receipt evidence.",
+      "evidenceTerms": [
+        "approval receipt"
+      ]
+    }
+  ]
+}

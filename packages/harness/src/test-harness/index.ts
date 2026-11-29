@@ -8,6 +8,8 @@
 export {
   CaseRunner,
   RunOptions,
+  RunExecutor,
+  createPilotCaseRunner,
   createBuiltinCases,
 } from './case-runner';
 
