@@ -6,6 +6,9 @@
   "types": "dist/index.d.ts",
   "type": "module",
   "scripts": {
+    "test:coding": "node scripts/run-coding-tests.mjs",
+    "typecheck:coding": "tsc -p tsconfig.coding.json --noEmit",
+    "coding:local": "tsx src/coding/cli.ts",
     "build": "tsc",
     "dev": "tsc --watch",
     "test:p0:collect:preflight": "node scripts/run-p0-tests.mjs preflight --collect-only",

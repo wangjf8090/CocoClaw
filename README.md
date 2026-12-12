@@ -2,6 +2,8 @@
 
 SelfClaw is a comprehensive, production-ready autonomous AI agent framework featuring self-evolution capabilities, personality modeling, and enterprise-grade scalability.
 
+[CocoClaw Feishu coding bridge](services/feishu-bridge/README.md) · Bind a project bot to a local or hosted runner with review-only delivery.
+
 ## 🏗️ Architecture Overview
 
 ```
