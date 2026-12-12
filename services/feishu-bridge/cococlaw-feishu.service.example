@@ -1,0 +1,17 @@
+[Unit]
+Description=CocoClaw Feishu bridge
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/CocoClaw/services/feishu-bridge
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/CocoClaw/services/feishu-bridge/.venv/bin/python -u bridge.py run
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=15
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
