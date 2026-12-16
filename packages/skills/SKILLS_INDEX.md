@@ -1,5 +1,9 @@
 # SelfClaw 技能索引 (Skills Index)
 
+## 研发协作
+
+[CocoClaw Context Relay](cococlaw-context-relay/SKILL.md) 用于跨会话交接、证据复核和写入结果对账。
+
 ## 📚 已安装技能列表
 
 | # | 技能名称 | 类型 | 来源 | 评分 | 安装日期 | 状态 |
