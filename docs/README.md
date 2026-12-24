@@ -8,7 +8,7 @@ SelfClaw 是一个面向 AI Agent 的**技能质量保障与自我进化框架**
 
 ## 飞书开发助手
 
-[CocoClaw Feishu Bridge 架构与任务流](architecture/FEISHU_BRIDGE.md) 支持在电脑或 Linux 主机上接收指定用户的群内指令，读取多维表格，调用 Coding Agent 开发、测试并交回人工验收。
+[CocoClaw Feishu Bridge 架构与任务流](architecture/FEISHU_BRIDGE.md) 支持团队多维表格和[个人私聊开发](../services/feishu-bridge/PRIVATE.md)两种方式。私人任务由本机保存，可按失败用例复测，确认后运行 Coco Review 并合入本地 dev。
 
 首次使用请按 [安装与绑定指南](../services/feishu-bridge/README.md) 初始化私有配置。已有项目可查看 [配置模板](../services/feishu-bridge/config.example.json) 和 [常驻服务示例](../services/feishu-bridge/cococlaw-feishu.service.example)。
 
@@ -58,7 +58,7 @@ SelfClaw 是一个面向 AI Agent 的**技能质量保障与自我进化框架**
 
 | 服务 | 端口 | 职责 | 状态 |
 |------|------|------|------|
-| [Feishu Bridge](architecture/FEISHU_BRIDGE.md) | 出站连接，无入站端口 | 群指令、任务领取、候选开发、验证与回写 | 可选，独立启动 |
+| [Feishu Bridge](architecture/FEISHU_BRIDGE.md) | 出站连接，无入站端口 | 群任务或私聊建卡、开发、复测、审查与回写 | 可选，独立启动 |
 | Gateway | 8080/9000 | API 路由 / WebSocket / 限流 | ✅ 运行 |
 | Evolution | 8084 | 技能进化引擎（6模块+Pipeline） | ✅ 运行 |
 | Memory | 8082 | 记忆存储 / 向量检索 | ✅ 运行 |

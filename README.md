@@ -2,7 +2,7 @@
 
 SelfClaw is a comprehensive, production-ready autonomous AI agent framework featuring self-evolution capabilities, personality modeling, and enterprise-grade scalability.
 
-**CocoClaw Feishu Bridge** connects a project group and a Feishu Base to a coding agent on a workstation or Linux host. [Setup guide / 安装配置](services/feishu-bridge/README.md) · [Architecture / 架构与任务流](docs/architecture/FEISHU_BRIDGE.md) · [Configuration example](services/feishu-bridge/config.example.json)
+**CocoClaw Feishu Bridge** connects a coding agent to either a shared Feishu Base or an [owner-only DM workflow / 私聊开发](services/feishu-bridge/PRIVATE.md) with a local task board. [Setup guide / 安装配置](services/feishu-bridge/README.md) · [Architecture / 架构与任务流](docs/architecture/FEISHU_BRIDGE.md) · [Configuration example](services/feishu-bridge/config.example.json)
 
 ## 🏗️ Architecture Overview
 
@@ -75,7 +75,10 @@ docker compose -f docker/docker-compose.yml logs -f
 
 ### CocoClaw Feishu Bridge
 
-Run this optional service separately from Docker Compose. It opens an outbound WebSocket, accepts commands from one bound user in one group, and keeps a local SQLite inbox. An accepted task runs in a separate Git checkout. Fixed checks and optional screenshots provide evidence for human review. The bridge does not merge or deploy the candidate.
+Run the bridge separately from Docker Compose. It uses an outbound WebSocket, a SQLite inbox and isolated candidate workspaces. Choose one mode per app.
+
+- **Shared board** accepts a bound user’s group mentions and writes results to Feishu Base for manual review.
+- **[Private development](services/feishu-bridge/PRIVATE.md)** accepts only the owner's direct messages. Confirm a preview to start coding. Optional Playwright checks rerun failed IDs once. Local merging is off by default. When enabled, an explicit second confirmation and a passing Coco Review are required before updating local `dev`. The bridge does not push or deploy.
 
 From the repository root on macOS or Linux, use Node 22.13+, pnpm 11, Python 3.11–3.13 and Git.
 
@@ -87,7 +90,7 @@ python3 -m venv .venv
 .venv/bin/python bridge.py init
 ```
 
-Follow the [binding instructions](services/feishu-bridge/README.md) to configure the app, task table and project in the private directory printed by `init`. Run `.venv/bin/python bridge.py doctor` and then `.venv/bin/python bridge.py run`. Mention the bot with `帮助` to check private replies. Dispatch, history recovery and group completion cards are off by default. Enable dispatch only after reviewing the agent and checks.
+For private development, follow the [private setup guide](services/feishu-bridge/PRIVATE.md) using a separate app and `init --private --home` with a dedicated directory. For the shared board, follow the [binding instructions](services/feishu-bridge/README.md) to configure the app, task table and project in the private directory printed by `init`. Run `.venv/bin/python bridge.py doctor` and then `.venv/bin/python bridge.py run`. Mention the bot with `帮助` to check private replies. Dispatch, history recovery and group completion cards are off by default. Enable dispatch only after reviewing the agent and checks.
 
 ### Core Services
 

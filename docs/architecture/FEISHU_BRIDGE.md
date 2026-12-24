@@ -2,6 +2,39 @@
 
 [文档首页](../README.md) · [安装、权限与部署](../../services/feishu-bridge/README.md) · [示例配置](../../services/feishu-bridge/config.example.json)
 
+## 私人开发模式
+
+[配置与试跑](../../services/feishu-bridge/PRIVATE.md) · [私人模板](../../services/feishu-bridge/config.private.example.json)
+
+```mermaid
+flowchart TD
+    DM[本人单聊] --> P[预览需求与验收条件]
+    P -->|确认开发| L[本地私人卡]
+    L --> C[隔离开发及固定检查]
+    C -->|通过| W{可选浏览器检查}
+    W -->|存在可复测失败| R[按原 ID 串行复测一次]
+    W -->|通过或未配置| A{已配置本地合并}
+    R -->|全部通过| A
+    A -->|否| H[待审查]
+    A -->|是| M[等待本人确认合并]
+    M -->|确认码与候选一致| V[Coco Review 与 Git 钩子]
+    V -->|通过| F[快进本地 dev 并私聊回执]
+    C -->|失败| B[阻塞并回写私人卡]
+    R -->|仍失败| B
+    W -->|报告不完整| B
+    V -->|不通过| B
+```
+
+开发确认与合并确认分别处理。仅匹配绑定用户、应用和单聊类型的文本会入队。任务卡和运行记录通过 SQLite 事务一起流转。确认绑定输入版本、执行编号、候选摘要、检查配置和 Git 基线。批准后在临时工作树检查实际暂存差异，审查报告和新提交必须指向同一棵树，最后再次核对本地 dev。配置未启用合并时只交付候选。
+
+| 模块 | 维护职责 |
+| --- | --- |
+| [private_inbox.py](../../services/feishu-bridge/private_inbox.py) · [local_board.py](../../services/feishu-bridge/local_board.py) | 单聊鉴权、预览、去重、本人看板和私聊回执 |
+| [web_retest.py](../../services/feishu-bridge/web_retest.py) · [private_review.py](../../services/feishu-bridge/private_review.py) | 首轮及复测证据、状态流转、限时审批和防重放 |
+| [merge_local.py](../../services/feishu-bridge/merge_local.py) · [coco_review.py](../../services/feishu-bridge/coco_review.py) | 校验补丁与目标分支、审查暂存差异、保留提交钩子及本地快进 |
+
+## 团队看板模式
+
 一个实例绑定一个飞书自建应用、一位指令发起人、一个群、一张任务表和一个 Git 工程。服务可以运行在开发机或常驻 Linux 主机上，主动连接飞书。它独立于现有通知机器人、旧版 feishu-bot 和 Docker Compose。只使用看板和私聊时可以保持派单关闭。
 
 ## 一张卡如何交付
@@ -73,4 +106,6 @@ pnpm --dir packages/harness test:coding
 (cd services/feishu-bridge && .venv/bin/python -m unittest -q)
 ```
 
-真实接入时先用 `doctor` 验证读表，再用「帮助」核对私聊。确认测试群和测试表后才启用派单。验收时检查重复指令只有一个运行 ID、原工程保持不变、任务进入待确认，并由人工审阅候选补丁。离线测试无法验证真实模型额度、应用写入权限或线上消息投递。
+[私人流程集成测试](../../services/feishu-bridge/test_private_flow.py) 使用临时 Git 仓库和真实 CLI，用替身模拟飞书、模型与浏览器结果，检查审批前后分支、写回和审查树。单独验证真实 Playwright 时，可准备一个稳定用例和一个仅首次失败的用例，核对两份 JSON 报告分别包含两条和一条测试。测试用的私聊和模型替身无法验证真实服务权限。
+
+团队模式真实接入时先用 `doctor` 验证读表，再用「帮助」核对私聊。确认测试群和测试表后才启用派单。验收时检查重复指令只有一个运行 ID、原工程保持不变、任务进入待确认，并由人工审阅候选补丁。离线测试无法验证真实模型额度、应用写入权限或线上消息投递。

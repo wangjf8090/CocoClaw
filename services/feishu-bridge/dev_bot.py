@@ -533,6 +533,13 @@ class DevBot:
                                               or not p.resolve().is_relative_to(workspace)
                                               or p.stat().st_nlink!=1 for p in screenshots):
                         raise RuntimeError('缺少有效的候选截图')
+            if self.config.get('privateOnly') is True and result.get('ok'):
+                from private_review import complete
+                if not owned():
+                    self.store.set_job(run_id, 'stale', result)
+                    return
+                complete(self,task['taskId'],run_id,result)
+                return
             dump(folder / 'result.json', result)
             if not owned():
                 self.store.set_job(run_id, 'stale', result)
@@ -596,6 +603,9 @@ def event_values(data, binding, app_id) -> IncomingMessage | None:
 
 
 def build_runtime(config: dict) -> tuple[BotApi, Store, DevBot]:
+    if config.get('privateOnly') is True:
+        from private_inbox import build_private_runtime
+        return build_private_runtime(config)
     env = config['credentials']
     api = BotApi(env, config['feishuBinding'], config['executorId'])
     store = Store(Path(config['stateDir']) / 'dev-bot.sqlite')
@@ -603,6 +613,10 @@ def build_runtime(config: dict) -> tuple[BotApi, Store, DevBot]:
 
 
 def doctor(config: dict) -> None:
+    if config.get('privateOnly') is True:
+        from private_inbox import doctor_private
+        doctor_private(config)
+        return
     api, _, bot = build_runtime(config)
     bot._assert_workspace_ready()
     rows = api.records()
@@ -632,16 +646,29 @@ def run(config: dict) -> None:
     # Only one candidate may execute at a time. Queries still go through the inbox.
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='coding')
     bot.background = executor.submit
-    inbox = Inbox(bot,parse_command)
+    if config.get('privateOnly') is True:
+        from private_inbox import PrivateInbox, parse_private, private_event
+        inbox = PrivateInbox(bot, parse_private)
 
-    def receive(data: lark.im.v1.P2ImMessageReceiveV1):
-        try:
-            message = event_values(data, bot.binding(), env['FEISHU_APP_ID'])
-            if message:
-                inbox.accept(message.event_id,json.loads(message.content)['text'])
-        except Exception as exc:
-            print('inbox capture failed',type(exc).__name__,flush=True)
-            raise
+        def receive(data: lark.im.v1.P2ImMessageReceiveV1):
+            try:
+                message = private_event(data, bot.binding(), env['FEISHU_APP_ID'])
+                if message:
+                    inbox.accept(message.event_id, json.loads(message.content)['text'])
+            except Exception as exc:
+                print('inbox capture failed', type(exc).__name__, flush=True)
+                raise
+    else:
+        inbox = Inbox(bot,parse_command)
+
+        def receive(data: lark.im.v1.P2ImMessageReceiveV1):
+            try:
+                message = event_values(data, bot.binding(), env['FEISHU_APP_ID'])
+                if message:
+                    inbox.accept(message.event_id,json.loads(message.content)['text'])
+            except Exception as exc:
+                print('inbox capture failed',type(exc).__name__,flush=True)
+                raise
 
     handler = (lark.EventDispatcherHandler.builder('', '')
                .register_p2_im_message_receive_v1(receive)

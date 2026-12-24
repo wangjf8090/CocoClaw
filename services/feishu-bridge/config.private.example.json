@@ -1,0 +1,46 @@
+{
+  "workspace": "",
+  "workspaceId": "example",
+  "expectedBranch": "dev",
+  "baseOrigin": "https://www.feishu.cn",
+  "feishuBinding": {
+    "baseId": "local",
+    "tableId": "local"
+  },
+  "dispatchEnabled": false,
+  "historyRecovery": false,
+  "groupCompletionCard": false,
+  "agentTimeoutSeconds": 900,
+  "checkTimeoutSeconds": 300,
+  "maxRepairRounds": 1,
+  "agent": {
+    "executable": "cursor-agent",
+    "args": [
+      "--workspace",
+      "{workspace}",
+      "--print",
+      "--output-format",
+      "json",
+      "--sandbox",
+      "enabled",
+      "--trust",
+      "{prompt}"
+    ]
+  },
+  "profiles": {
+    "default": {
+      "allowedPaths": [
+        "src/**"
+      ],
+      "checks": [
+        [
+          "npm",
+          "test"
+        ]
+      ]
+    }
+  },
+  "privateOnly": true,
+  "privateTaskStore": "local",
+  "localDevWorktree": ""
+}
